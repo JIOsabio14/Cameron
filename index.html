@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Cameron!</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Dancing+Script:wght@700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: radial-gradient(ellipse at 55% 40%, #1a0533 0%, #0d001a 60%, #000 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Lato', sans-serif;
+  overflow: hidden;
+}
+
+#stars-bg {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+.star {
+  position: absolute; border-radius: 50%; background: #fff;
+  animation: twinkle var(--d) ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  from { opacity: 0.1; transform: scale(0.7); }
+  to   { opacity: 0.85; transform: scale(1.2); }
+}
+
+#scene {
+  position: relative; z-index: 10;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+#hint {
+  color: rgba(255,255,255,0.6);
+  font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
+  margin-bottom: 28px;
+  animation: pulse-hint 2s ease-in-out infinite;
+  transition: opacity 0.4s;
+}
+@keyframes pulse-hint {
+  0%,100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+/* ── Envelope ── */
+#envelope-wrap {
+  position: relative;
+  width: 380px;
+  height: 240px;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 50px rgba(160,60,255,0.45));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+#envelope-wrap:hover {
+  transform: scale(1.03) translateY(-5px);
+  filter: drop-shadow(0 26px 65px rgba(180,80,255,0.65));
+}
+
+/* Shared base: all flap layers fill the envelope box */
+.env-layer {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+
+/* z-index 1 — solid rectangle back */
+#env-back {
+  background: linear-gradient(145deg, #5c0dad 0%, #8b18d0 50%, #b030e8 100%);
+  border-radius: 6px;
+  z-index: 1;
+}
+#env-back::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: 6px;
+  background: repeating-linear-gradient(
+    -45deg, transparent, transparent 16px,
+    rgba(255,255,255,0.035) 16px, rgba(255,255,255,0.035) 17px
+  );
+}
+
+/* z-index 2 — bottom V triangle (points up into the envelope) */
+#env-flap-bottom {
+  background: #3d006e;
+  clip-path: polygon(0% 100%, 50% 44%, 100% 100%);
+  z-index: 2;
+}
+
+/* z-index 3 — left + right side triangles */
+#env-flap-left {
+  background: #6e0faa;
+  clip-path: polygon(0% 0%, 0% 100%, 53% 50%);
+  z-index: 3;
+}
+#env-flap-right {
+  background: #4e0082;
+  clip-path: polygon(100% 0%, 47% 50%, 100% 100%);
+  z-index: 3;
+}
+
+/* z-index 4 — greeting card sits inside */
+#card {
+  position: absolute;
+  bottom: 10px; left: 50%;
+  width: 290px; height: 185px;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: 8px;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 18px;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+#card.rise {
+  animation: card-rise 1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.4s forwards;
+}
+@keyframes card-rise {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(0); }
+  25%  { opacity: 1; }
+  100% { opacity: 1; transform: translateX(-50%) translateY(-260px); }
+}
+
+.card-sub {
+  font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+  color: #9b1fcc; margin-bottom: 8px; font-weight: 300;
+}
+.card-main {
+  font-family: 'Dancing Script', cursive;
+  font-size: 28px; font-weight: 700;
+  color: #2d0050; line-height: 1.2; text-align: center;
+}
+.card-main span { color: #cc00aa; }
+.card-emoji { font-size: 22px; margin: 8px 0 4px; letter-spacing: 4px; text-align: center; }
+.card-note {
+  font-size: 10px; color: #999; letter-spacing: 1px;
+  margin-top: 4px; text-align: center;
+}
+
+/* z-index 6 — top flap (folds down from top) */
+#env-flap-top {
+  background: #7a15c0;
+  clip-path: polygon(0% 0%, 100% 0%, 50% 57%);
+  z-index: 6;
+}
+#env-flap-top::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(255,255,255,0.12) 0%, transparent 55%);
+  clip-path: polygon(0% 0%, 100% 0%, 50% 57%);
+}
+
+/* z-index 7 — wax seal on top of flap */
+#env-seal {
+  position: absolute;
+  top: 57%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px; height: 50px;
+  background: radial-gradient(circle at 35% 35%, #ffe066 0%, #ffaa00 55%, #cc6600 100%);
+  border-radius: 50%;
+  z-index: 7;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 14px rgba(255,170,0,0.7), 0 0 30px rgba(255,120,0,0.4);
+  animation: seal-glow 2s ease-in-out infinite alternate;
+}
+@keyframes seal-glow {
+  from { box-shadow: 0 0 14px rgba(255,170,0,0.6), 0 0 28px rgba(255,110,0,0.35); }
+  to   { box-shadow: 0 0 26px rgba(255,210,0,1),   0 0 52px rgba(255,150,0,0.7); }
+}
+
+/* ── Open animations ── */
+#envelope-wrap.opened #env-flap-top {
+  animation: flap-open 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes flap-open {
+  0%   { clip-path: polygon(0% 0%, 100% 0%, 50%  57%); opacity: 1; }
+  70%  { clip-path: polygon(0% 0%, 100% 0%, 50% -20%); opacity: 0.6; }
+  100% { clip-path: polygon(0% 0%, 100% 0%, 50% -70%); opacity: 0; }
+}
+
+#envelope-wrap.opened #env-seal {
+  animation: seal-pop 0.38s ease 0.1s forwards;
+}
+@keyframes seal-pop {
+  0%   { transform: translate(-50%,-50%) scale(1);   opacity: 1; }
+  55%  { transform: translate(-50%,-50%) scale(1.6); opacity: 0.4; }
+  100% { transform: translate(-50%,-50%) scale(0);   opacity: 0; }
+}
+
+#envelope-wrap.fade-out {
+  animation: env-fade 0.55s ease forwards;
+  pointer-events: none;
+}
+@keyframes env-fade {
+  to { opacity: 0; transform: scale(0.82) translateY(10px); }
+}
+
+/* ── Big birthday message ── */
+#big-message {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+}
+#big-message.show {
+  animation: msg-in 0.9s cubic-bezier(0.25, 1.4, 0.4, 1) forwards;
+}
+@keyframes msg-in {
+  0%   { opacity: 0; transform: scale(0.35) rotate(-8deg); }
+  65%  { opacity: 1; transform: scale(1.05) rotate(1.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+.bday-eyebrow {
+  font-size: 13px; letter-spacing: 9px; text-transform: uppercase;
+  color: rgba(255,210,255,0.75); margin-bottom: 14px; font-weight: 300;
+}
+.bday-happy, .bday-birthday {
+  font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: clamp(52px, 9vw, 94px);
+  color: #fff; line-height: 1;
+  text-shadow: 0 0 40px rgba(210,80,255,0.9), 0 0 80px rgba(180,30,255,0.5);
+  letter-spacing: 4px;
+}
+.bday-birthday { margin-bottom: 10px; }
+.bday-name {
+  font-family: 'Playfair Display', serif;
+  font-style: italic; font-weight: 700;
+  font-size: clamp(56px, 10vw, 106px);
+  background: linear-gradient(120deg, #ffe033 0%, #ffaa00 30%, #ff5500 60%, #ff00bb 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 18px rgba(255,150,0,0.75));
+  line-height: 1.05;
+}
+.bday-icons {
+  margin-top: 22px; font-size: 30px; letter-spacing: 10px;
+  animation: icons-in 0.8s ease 2.6s both;
+}
+@keyframes icons-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Canvases ── */
+#confetti-canvas, #fireworks-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+#confetti-canvas { z-index: 50; }
+#fireworks-canvas { z-index: 49; }
+
+/* ── Click ripple ── */
+#click-ripple {
+  position: fixed; border-radius: 50%;
+  pointer-events: none; z-index: 200;
+  transform: translate(-50%,-50%) scale(0);
+  background: radial-gradient(circle, rgba(240,180,255,0.38) 0%, transparent 70%);
+  width: 220px; height: 220px;
+}
+#click-ripple.pop {
+  animation: ripple-pop 0.65s ease-out forwards;
+}
+@keyframes ripple-pop {
+  0%   { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+}
+
+/* ── Floating emoji ── */
+.flt-emoji {
+  position: fixed; font-size: 28px;
+  pointer-events: none; z-index: 55;
+  opacity: 0;
+  animation: float-up var(--dur) ease-out var(--delay) forwards;
+}
+@keyframes float-up {
+  0%   { opacity: 0; transform: translateY(0) scale(0.4) rotate(0deg); }
+  15%  { opacity: 1; transform: translateY(-22px) scale(1.25) rotate(-8deg); }
+  100% { opacity: 0; transform: translateY(-240px) scale(0.6) rotate(18deg); }
+}
+
+/* ── Replay button ── */
+#replay-btn {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  padding: 12px 36px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 100px;
+  color: rgba(255,255,255,0.75);
+  font-family: 'Lato', sans-serif; font-weight: 300;
+  font-size: 12px; letter-spacing: 4px; text-transform: uppercase;
+  cursor: pointer; opacity: 0;
+  transition: background 0.2s, opacity 0.5s;
+  backdrop-filter: blur(6px);
+}
+#replay-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+#replay-btn.show  { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="stars-bg"></div>
+<canvas id="fireworks-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<div id="scene">
+  <div id="hint">✨ Click the envelope ✨</div>
+
+  <div id="envelope-wrap" onclick="openEnvelope(event)">
+    <div class="env-layer" id="env-back"></div>
+    <div class="env-layer" id="env-flap-bottom"></div>
+    <div class="env-layer" id="env-flap-left"></div>
+    <div class="env-layer" id="env-flap-right"></div>
+
+    <div id="card">
+      <div class="card-sub">A special surprise for</div>
+      <div class="card-main">Happy Birthday<br><span>Cameron!</span></div>
+      <div class="card-emoji">🎉🎂🎈</div>
+      <div class="card-note">Wishing you the most wonderful day</div>
+    </div>
+
+    <div class="env-layer" id="env-flap-top"></div>
+    <div id="env-seal">🎂</div>
+  </div>
+</div>
+
+<div id="big-message">
+  <div class="bday-eyebrow">✨ Wishing you a wonderful day ✨</div>
+  <div class="bday-happy">HAPPY</div>
+  <div class="bday-birthday">BIRTHDAY</div>
+  <div class="bday-name">Cameron!</div>
+  <div class="bday-icons">🎉 🎊 🎈 🥂 🎂 🎁</div>
+</div>
+
+<div id="click-ripple"></div>
+<button id="replay-btn" onclick="replayCard()">↺ &nbsp; Replay</button>
+
+<script>
+/* Stars */
+const starsEl = document.getElementById('stars-bg');
+for (let i = 0; i < 130; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 2.6 + 0.4;
+  s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*2+1.5).toFixed(1)}s;animation-delay:${(Math.random()*4).toFixed(1)}s`;
+  starsEl.appendChild(s);
+}
+
+/* Canvases */
+const cCvs = document.getElementById('confetti-canvas');
+const fCvs = document.getElementById('fireworks-canvas');
+const cCtx = cCvs.getContext('2d');
+const fCtx = fCvs.getContext('2d');
+function resize() { cCvs.width = fCvs.width = window.innerWidth; cCvs.height = fCvs.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+let confetti = [], particles = [], animating = false;
+let fwTimer, confTimer;
+
+const COLS = ['#ff3cac','#ffdd00','#00eeff','#a855f7','#ff6b6b','#4eff91','#fff700','#ff9500','#ff6de7','#60efff','#ff4488'];
+const EMOJIS = ['🎉','🎊','🎈','⭐','✨','🌟','💫','🎂','🥂','🎁','💜','🧨'];
+
+function spawnConfetti(n) {
+  for (let i = 0; i < n; i++) {
+    confetti.push({
+      x: Math.random() * window.innerWidth, y: -16,
+      vx: (Math.random() - 0.5) * 7, vy: Math.random() * 3.5 + 1.5,
+      rot: Math.random() * Math.PI * 2, rv: (Math.random() - 0.5) * 0.22,
+      w: Math.random() * 13 + 5, h: Math.random() * 6 + 3,
+      color: COLS[Math.floor(Math.random() * COLS.length)],
+      circle: Math.random() > 0.55, dead: false
+    });
+  }
+}
+
+function launchFirework(x, y) {
+  const col = COLS[Math.floor(Math.random() * COLS.length)];
+  const n = Math.floor(Math.random() * 45) + 55;
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i / n) + (Math.random() - 0.5) * 0.35;
+    const sp = Math.random() * 7.5 + 3.5;
+    particles.push({ x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp, alpha: 1, color: col, r: Math.random()*3+1, decay: Math.random()*0.014+0.011, grav: 0.11 });
+  }
+}
+
+function launchRandom() {
+  launchFirework(Math.random()*window.innerWidth*0.8+window.innerWidth*0.1, Math.random()*window.innerHeight*0.5+60);
+}
+
+function spawnEmojis(ex, ey) {
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('div');
+    el.className = 'flt-emoji';
+    el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    const ox = (Math.random() - 0.5) * 220;
+    const dur = +(Math.random() * 1.3 + 1.1).toFixed(1);
+    const delay = +(Math.random() * 0.45).toFixed(2);
+    el.style.cssText = `left:${ex+ox}px;top:${ey}px;--dur:${dur}s;--delay:${delay}s`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), (dur + delay + 0.5) * 1000);
+  }
+}
+
+function animLoop() {
+  if (!animating) return;
+  cCtx.clearRect(0, 0, cCvs.width, cCvs.height);
+  fCtx.clearRect(0, 0, fCvs.width, fCvs.height);
+
+  confetti = confetti.filter(p => !p.dead);
+  for (const p of confetti) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.065; p.vx *= 0.997; p.rot += p.rv;
+    if (p.y > cCvs.height + 20) { p.dead = true; continue; }
+    cCtx.save();
+    cCtx.globalAlpha = 0.92;
+    cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
+    cCtx.fillStyle = p.color;
+    if (p.circle) { cCtx.beginPath(); cCtx.arc(0,0,p.h,0,Math.PI*2); cCtx.fill(); }
+    else { cCtx.fillRect(-p.w/2,-p.h/2,p.w,p.h); }
+    cCtx.restore();
+  }
+
+  particles = particles.filter(p => p.alpha > 0);
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.vy += p.grav; p.vx *= 0.972; p.alpha -= p.decay;
+    fCtx.beginPath(); fCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    fCtx.globalAlpha = Math.max(0, p.alpha);
+    fCtx.fillStyle = p.color; fCtx.fill();
+  }
+  fCtx.globalAlpha = 1;
+  requestAnimationFrame(animLoop);
+}
+
+let opened = false;
+
+function openEnvelope(e) {
+  if (opened) return;
+  opened = true;
+
+  const ripple = document.getElementById('click-ripple');
+  ripple.style.left = e.clientX + 'px';
+  ripple.style.top = e.clientY + 'px';
+  ripple.classList.add('pop');
+  setTimeout(() => ripple.classList.remove('pop'), 750);
+
+  const wrap = document.getElementById('envelope-wrap');
+  wrap.style.pointerEvents = 'none';
+  wrap.classList.add('opened');
+
+  document.getElementById('hint').style.opacity = '0';
+
+  /* card rises after flap opens */
+  setTimeout(() => document.getElementById('card').classList.add('rise'), 500);
+
+  /* envelope fades after card is clear */
+  setTimeout(() => wrap.classList.add('fade-out'), 1450);
+
+  /* big message appears after envelope is gone */
+  setTimeout(() => document.getElementById('big-message').classList.add('show'), 1850);
+
+  /* start particles */
+  setTimeout(() => {
+    animating = true;
+    spawnConfetti(220);
+    spawnEmojis(e.clientX, e.clientY);
+    launchFirework(e.clientX, e.clientY);
+    [350, 750, 1100, 1500].forEach(t => setTimeout(launchRandom, t));
+    fwTimer = setInterval(() => { launchRandom(); if (Math.random() > 0.45) launchRandom(); }, 850);
+    confTimer = setInterval(() => spawnConfetti(45), 650);
+    animLoop();
+  }, 800);
+
+  setTimeout(() => document.getElementById('replay-btn').classList.add('show'), 5200);
+}
+
+function replayCard() {
+  clearInterval(fwTimer);
+  clearInterval(confTimer);
+  animating = false;
+  confetti = []; particles = [];
+  cCtx.clearRect(0, 0, cCvs.width, cCvs.height);
+  fCtx.clearRect(0, 0, fCvs.width, fCvs.height);
+  opened = false;
+
+  const wrap = document.getElementById('envelope-wrap');
+  wrap.removeAttribute('class');
+  wrap.style.cssText = '';
+
+  const card = document.getElementById('card');
+  card.classList.remove('rise');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = '';
+
+  const msg = document.getElementById('big-message');
+  msg.classList.remove('show');
+  msg.style.animation = 'none';
+  void msg.offsetHeight;
+  msg.style.animation = '';
+
+  document.getElementById('hint').style.opacity = '1';
+  document.getElementById('replay-btn').classList.remove('show');
+  document.querySelectorAll('.flt-emoji').forEach(el => el.remove());
+}
+</script>
+</body>
+</html>
